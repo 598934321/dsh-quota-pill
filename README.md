@@ -32,9 +32,11 @@ need CLIProxyAPI installed and logged in, because that is what holds the tokens;
 this plugin only reads them and never runs an OAuth flow itself.
 
 Every provider is optional, and **only the ones you actually have are listed**:
-the pill reads DSH's `session/modelCatalog` to learn which providers the app can
-route to, so removing a provider from DSH removes it from the pill too. A provider
-that is present but has no credential is skipped rather than shown as an empty row.
+the pill reads DSH's model catalog — `models/catalog` on DSH 0.3, and
+`session/modelCatalog` on 0.2.x (the Host renamed that RPC) — to learn which
+providers the app can route to, so removing a provider from DSH removes it from
+the pill too. A provider that is present but has no credential is skipped rather
+than shown as an empty row.
 
 ### What "auto-detect" means
 
@@ -71,15 +73,16 @@ in [`src/user-adapters.js`](src/user-adapters.js) and in AGENTS.md §2b.
 
 **DSH Desktop (recommended).** Open **Plugins → Install**, paste a spec, enable
 the bundle. **Pin the version**: an unpinned install can resolve 0.2.2, which
-breaks web boot. 0.2.12 is the first version with every provider, Open Design
-Control Keys, sidecar auto-start, and **user-defined adapters** for providers the
-package does not ship.
+breaks web boot. 0.2.14 adds DSH 0.3 support (the model-catalog RPC was renamed)
+while keeping 0.2.x working; it also carries every provider, Open Design Control
+Keys, sidecar auto-start, and **user-defined adapters** for providers the package
+does not ship.
 
 ```text
-@hystudio/dsh-quota-pill@0.2.12
+@hystudio/dsh-quota-pill@0.2.14
 ```
 
-0.2.12 is published on npm. If pnpm's minimumReleaseAge rejects this fresh
+0.2.14 is published on npm. If pnpm's minimumReleaseAge rejects this fresh
 release, install the branch until it ages:
 
 ```text
@@ -90,7 +93,7 @@ github:598934321/dsh-quota-pill#master
 Command** first. Then:
 
 ```bash
-dsh plugin add @hystudio/dsh-quota-pill@0.2.12
+dsh plugin add @hystudio/dsh-quota-pill@0.2.14
 ```
 
 > The npm package is `@hystudio/...` while the repo lives at `598934321/...` —

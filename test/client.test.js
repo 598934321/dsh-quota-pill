@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FIXTURES, DEEPSEEK_FIXTURE } from './fixtures.js';
+import { quotaForCatalog } from '../src/quota-visibility.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(HERE, '..', 'client.js');
@@ -163,6 +164,28 @@ test('windows expand into one row each, with remaining percent', () => {
     if (e.key === '__aggregate') continue;
     assert.equal(typeof e.pct, 'number', `${e.key} has no numeric pct`);
   }
+});
+
+test('Current and All render no unmapped Gemini quota or duplicate summary', () => {
+  const raw = {
+    kind: 'subscription-quota', provider: 'agy', remainingPct: 100, window: 'agy-gemini',
+    windows: [
+      { key: 'agy-gemini', remainPct: 100 },
+      { key: 'agy-argon', remainPct: 61.25 },
+      { key: 'agy-opus', remainPct: 46 },
+    ],
+  };
+  const groups = [{ id: 'antigravity', models: [
+    { id: 'gemini-4-argon-high' }, { id: 'claude-opus-5-5-high' },
+  ] }];
+  const visible = quotaForCatalog(raw, groups, 'antigravity/gemini-4-argon-high');
+  const entries = A.providerEntries(visible, 'zh');
+  assert.deepEqual(entries.map((e) => e.key), ['agy-argon', 'agy-opus']);
+  assert.equal(entries.length, 2);
+  assert.ok(!entries.some((e) => e.label === 'Gemini额度剩余'));
+  const current = texts(A.quotaBody(visible, null, null, null, null, 0, 'zh', 'Antigravity', false));
+  assert.ok(current.includes('Gemini 4额度剩余'));
+  assert.ok(!current.includes('Gemini额度剩余'));
 });
 
 /* ------------------------------------------------------- percentage priority */

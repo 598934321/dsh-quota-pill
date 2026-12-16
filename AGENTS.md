@@ -16,9 +16,9 @@ For a fresh DSH Desktop:
 
 1. If `dsh` is not on PATH: DSH Desktop → Settings → **Manage dsh Command**.
 2. Install a **pinned** build, never the bare name:
-   - GUI: **Plugins → Install** → `@hystudio/dsh-quota-pill@0.2.12`
-   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.12 --profile desktop`
-   - If pnpm's minimumReleaseAge rejects the fresh 0.2.12 release, use the
+   - GUI: **Plugins → Install** → `@hystudio/dsh-quota-pill@0.2.14`
+   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.14 --profile desktop`
+   - If pnpm's minimumReleaseAge rejects the fresh 0.2.14 release, use the
      branch until it ages: `github:598934321/dsh-quota-pill#master`
 3. Confirm the dependency and the bundle are present:
 
@@ -134,7 +134,8 @@ things to ask for are secrets/approvals that the agent cannot supply.
    curl -s 'http://127.0.0.1:8319/setup?fresh=1' | python3 -m json.tool
    ```
 
-   Read catalog (DSH's live session/modelCatalog), unadaptedCatalog,
+   Read catalog (DSH's live model catalog: `models/catalog` on DSH 0.3,
+   `session/modelCatalog` on 0.2.x), unadaptedCatalog,
    userAdapters, and each entry in providers (inCatalog, requires, credential).
    This is the authoritative "what can DSH route to" list.
 

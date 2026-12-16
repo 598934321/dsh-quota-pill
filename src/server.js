@@ -26,7 +26,8 @@ import { xai, codex, agy } from './adapters-cliproxy.js';
 import { deepseek } from './adapters-deepseek.js';
 import { credentialSource, hasCliProxy, CLI_PROXY_DIR, CREDENTIALS_FILE } from './credentials.js';
 import { loadUserAdapters, adapterContext, userAdaptersInfo } from './user-adapters.js';
-import { catalogProviderIds, forgetCatalog } from './catalog.js';
+import { catalogProviderIds, catalogModelGroups, catalogMethod, forgetCatalog } from './catalog.js';
+import { quotaForCatalog } from './quota-visibility.js';
 import { opendesign } from './adapters-opendesign.js';
 import { providerForModel, inCatalog } from './providers.js';
 
@@ -87,7 +88,7 @@ async function readOne(provider, model, { fresh = false } = {}) {
   const hit = cache.get(key);
   const now = Date.now();
   if (!fresh && hit && now - hit.at < CACHE_TTL_MS) {
-    return { ...hit.payload, cached: true, at: hit.at };
+    return { ...quotaForCatalog(hit.payload, provider === 'agy' ? await catalogModelGroups() : null, model), cached: true, at: hit.at };
   }
 
   let payload;
@@ -103,7 +104,7 @@ async function readOne(provider, model, { fresh = false } = {}) {
   payload.provider = payload.provider || provider;
 
   cache.set(key, { at: now, payload });
-  return { ...payload, cached: false, at: now };
+  return { ...quotaForCatalog(payload, provider === 'agy' ? await catalogModelGroups() : null, model), cached: false, at: now };
 }
 
 /**
@@ -169,7 +170,9 @@ async function describeSetup(info) {
     ok: true,
     version: VERSION,
     catalog,
-    catalogSource: 'DSH session/modelCatalog',
+    catalogSource: catalog
+      ? 'DSH ' + (catalogMethod() || 'model catalog')
+      : 'DSH model catalog (unavailable)',
     unadaptedCatalog: catalog ? catalog.filter((id) => !adapted.has(id)) : [],
     credentialsFile: CREDENTIALS_FILE,
     cliProxy: { dir: CLI_PROXY_DIR, present: hasCliProxy() },
@@ -214,6 +217,7 @@ const server = http.createServer(async (req, res) => {
       const model = url.searchParams.get('model') || '';
       await refreshUserAdapters({ force: fresh });
       const provider = providerForModel(model);
+      if (fresh && provider === 'agy') forgetCatalog();
       if (!provider) {
         return json(res, 200, {
           kind: 'none',
