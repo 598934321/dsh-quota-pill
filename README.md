@@ -76,15 +76,21 @@ in [`src/user-adapters.js`](src/user-adapters.js) and in AGENTS.md §2b.
 
 **DSH Desktop (recommended).** Open **Plugins → Install**, paste a spec, enable
 the bundle. **Pin the version**: an unpinned install can resolve 0.2.2, which
-breaks web boot. 0.2.14 added DSH 0.3 support (the model-catalog RPC was renamed)
-while keeping 0.2.x working; **0.2.15** fixes the first-use copy prompt (correct
-doc links, sidecar check, custom port) and the offline hint. It also carries
-every provider, Open Design Control Keys, sidecar auto-start, and **user-defined
-adapters** for providers the package does not ship.
+breaks web boot. A registry install gets DSH's native **Versions → Update** flow,
+so later releases arrive with one click.
 
-**Install without npm (0.2.15).** The release is a git tag plus a GitHub release
-asset, so it installs straight from the public repo — no registry login needed
-(verified with pnpm 11):
+```text
+@hystudio/dsh-quota-pill@0.2.15
+```
+
+0.2.14 added DSH 0.3 support (the model-catalog RPC was renamed) while keeping
+0.2.x working; **0.2.15** fixes the first-use copy prompt (correct doc links,
+sidecar check, custom port) and the offline hint. The package also carries every
+provider, Open Design Control Keys, sidecar auto-start, and **user-defined
+adapters** for providers it does not ship.
+
+**No npm?** The same bits install from the public repo as a Git tag or release
+asset — no registry login, but no in-UI update (see [Updating](#updating)):
 
 ```text
 github:598934321/dsh-quota-pill#v0.2.15
@@ -96,26 +102,24 @@ or the release asset:
 https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.15/hystudio-dsh-quota-pill-0.2.15.tgz
 ```
 
-npm carries it as `@hystudio/dsh-quota-pill@0.2.15` once the registry publish
-completes; if pnpm's minimumReleaseAge rejects a fresh npm release, use the
-GitHub tag above (or the branch, until it ages):
+If pnpm's `minimumReleaseAge` rejects the fresh npm release, use the GitHub tag
+until it ages (or the branch):
 
 ```text
 github:598934321/dsh-quota-pill#master
 ```
 
 **CLI.** If `dsh` is not on PATH, open DSH Desktop → Settings → **Manage dsh
-Command** first. Then (npm-free):
+Command** first. Then:
 
 ```bash
-dsh plugin add github:598934321/dsh-quota-pill#v0.2.15
+dsh plugin add @hystudio/dsh-quota-pill@0.2.15
 ```
 
-The npm spec `dsh plugin add @hystudio/dsh-quota-pill@0.2.15` works once the
-registry publish completes.
+or, without npm: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.15`.
 
-> GitHub (`598934321/dsh-quota-pill`) is the canonical source; the npm package
-> `@hystudio/...` is a mirror that appears once a registry publish lands.
+> The GitHub repo is the source of truth; npm (`@hystudio/...`) is the published
+> package that enables native DSH updates.
 
 **The sidecar now starts automatically with the plugin** (the host half spawns it
 when nothing is listening on :8319), so there is no second command for a normal

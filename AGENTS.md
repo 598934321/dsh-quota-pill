@@ -16,13 +16,15 @@ For a fresh DSH Desktop:
 
 1. If `dsh` is not on PATH: DSH Desktop → Settings → **Manage dsh Command**.
 2. Install a **pinned** build, never the bare name:
-   - **No npm needed (recommended):** GUI **Plugins → Install** →
-     `github:598934321/dsh-quota-pill#v0.2.15`
-   - CLI: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.15 --profile desktop`
-   - Release asset, same bits:
+   - **Registry (recommended, native Update):** GUI **Plugins → Install** →
+     `@hystudio/dsh-quota-pill@0.2.15`
+   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.15 --profile desktop`
+   - **No npm:** GUI or CLI with `github:598934321/dsh-quota-pill#v0.2.15`,
+     or the release asset
      `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.15/hystudio-dsh-quota-pill-0.2.15.tgz`
-   - npm mirror once published: `@hystudio/dsh-quota-pill@0.2.15` (pnpm's
-     minimumReleaseAge can reject a fresh npm release; the GitHub tag never does)
+     (no in-UI update; remove and re-add the next tag)
+   - If pnpm's minimumReleaseAge rejects the fresh npm release, use the GitHub
+     tag until it ages (or the branch)
 3. Confirm the dependency and the bundle are present:
 
    ```bash
