@@ -148,6 +148,24 @@ each provider end to end.
 Read AGENTS.md in this repo and set up dsh-quota-pill for me.
 ```
 
+### Updating
+
+DSH's Plugins page can update a bundle in place only when the profile saved it
+as a **registry** spec (`@hystudio/dsh-quota-pill@0.2.x`): its page then gets a
+**Versions** section and an **Update** button, and **Refresh** checks the
+registry for newer versions.
+
+A GitHub tag or release-asset install (`github:...#v0.2.15`, or the `.tgz`)
+shows no Versions section. Update it by removing the bundle on its page and
+adding it again with the new tag — **Add plugin** → install → enable. User
+adapters (`~/.dsh/quota-pill/adapters`) and credentials live outside the package
+and are not touched.
+
+A Git spec pinned to a full 40-character commit is the only Git form DSH marks
+updatable, and those updates come from a plugin-index tab (**Discover**), not
+from the bundle's page. When the page says **restart-required**, restart DSH;
+the host starts the sidecar again on launch.
+
 ## Running it as a service
 
 The host plugin already starts the sidecar; this section is only for users who

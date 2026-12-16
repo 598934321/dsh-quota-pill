@@ -324,6 +324,10 @@ credential for.
 
 ## 4c. After a plugin update
 
+0. Update through the **Plugins** page when possible: a registry install has a
+   **Versions → Update** action; a GitHub tag/asset install has none, so remove
+   the bundle and **Add plugin** the new tag (user adapters and credentials live
+   outside the package and survive).
 1. **Do not delete** ~/.dsh/quota-pill/adapters; it is outside the package and
    is the user's adapted providers. An update must never overwrite it.
 2. Restart DSH/sidecar so the new code loads (the host half starts the sidecar).
