@@ -348,6 +348,31 @@ Tests are offline by design: they point the credential layer at a nonexistent
 directory so they never touch a live account. Fixtures in `test/fixtures.js` are
 synthetic — no real emails, account ids, or balances.
 
+## Releases
+
+Tag-driven, with no local npm login:
+
+```bash
+# after bumping package.json and any version pins in README/AGENTS
+git commit -am "release: 0.2.16"
+git tag v0.2.16
+git push origin master v0.2.16
+```
+
+`.github/workflows/release.yml` runs the tests, publishes to npm through
+**trusted publishing (OIDC)**, and creates a GitHub Release with the packed
+`.tgz`. There is no `NPM_TOKEN` in the repository and nothing to rotate.
+
+One-time setup on npmjs.com, as the package owner: **Settings → Trusted
+publishing → GitHub Actions**, with repository `598934321/dsh-quota-pill`, workflow
+filename `release.yml`, and **direct publishing allowed** (npm defaults new
+trusted publishers to staged-only since 2026-09-03). A logged-in CLI can do the
+same with `npm trust github @hystudio/dsh-quota-pill --file release.yml --repo
+598934321/dsh-quota-pill --allow-publish`.
+
+After that, registry installs (`@hystudio/dsh-quota-pill@<version>`) get DSH's
+native **Versions → Update** flow; the GitHub tag stays as the no-npm fallback.
+
 ## License
 
 MIT
