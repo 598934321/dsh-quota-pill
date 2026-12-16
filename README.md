@@ -80,7 +80,7 @@ breaks web boot. A registry install gets DSH's native **Versions → Update** fl
 so later releases arrive with one click.
 
 ```text
-@hystudio/dsh-quota-pill@0.2.15
+@hystudio/dsh-quota-pill@0.2.16
 ```
 
 0.2.14 added DSH 0.3 support (the model-catalog RPC was renamed) while keeping
@@ -93,13 +93,13 @@ adapters** for providers it does not ship.
 asset — no registry login, but no in-UI update (see [Updating](#updating)):
 
 ```text
-github:598934321/dsh-quota-pill#v0.2.15
+github:598934321/dsh-quota-pill#v0.2.16
 ```
 
 or the release asset:
 
 ```text
-https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.15/hystudio-dsh-quota-pill-0.2.15.tgz
+https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.16/hystudio-dsh-quota-pill-0.2.16.tgz
 ```
 
 If pnpm's `minimumReleaseAge` rejects the fresh npm release, use the GitHub tag
@@ -113,10 +113,10 @@ github:598934321/dsh-quota-pill#master
 Command** first. Then:
 
 ```bash
-dsh plugin add @hystudio/dsh-quota-pill@0.2.15
+dsh plugin add @hystudio/dsh-quota-pill@0.2.16
 ```
 
-or, without npm: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.15`.
+or, without npm: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.16`.
 
 > The GitHub repo is the source of truth; npm (`@hystudio/...`) is the published
 > package that enables native DSH updates.
@@ -358,9 +358,9 @@ Tag-driven, with no local npm login:
 
 ```bash
 # after bumping package.json and any version pins in README/AGENTS
-git commit -am "release: 0.2.16"
-git tag v0.2.16
-git push origin master v0.2.16
+git commit -am "release: 0.2.17"
+git tag v0.2.17
+git push origin master v0.2.17
 ```
 
 `.github/workflows/release.yml` runs the tests, publishes to npm through

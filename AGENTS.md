@@ -17,11 +17,11 @@ For a fresh DSH Desktop:
 1. If `dsh` is not on PATH: DSH Desktop → Settings → **Manage dsh Command**.
 2. Install a **pinned** build, never the bare name:
    - **Registry (recommended, native Update):** GUI **Plugins → Install** →
-     `@hystudio/dsh-quota-pill@0.2.15`
-   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.15 --profile desktop`
-   - **No npm:** GUI or CLI with `github:598934321/dsh-quota-pill#v0.2.15`,
+     `@hystudio/dsh-quota-pill@0.2.16`
+   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.16 --profile desktop`
+   - **No npm:** GUI or CLI with `github:598934321/dsh-quota-pill#v0.2.16`,
      or the release asset
-     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.15/hystudio-dsh-quota-pill-0.2.15.tgz`
+     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.16/hystudio-dsh-quota-pill-0.2.16.tgz`
      (no in-UI update; remove and re-add the next tag)
    - If pnpm's minimumReleaseAge rejects the fresh npm release, use the GitHub
      tag until it ages (or the branch)
