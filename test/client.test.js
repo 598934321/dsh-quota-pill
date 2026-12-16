@@ -340,6 +340,23 @@ test('unknown provider gets a self-contained adaptation prompt', () => {
   assert.match(p, /setup\?fresh=1/);
   assert.match(p, /quota\?model=/);
   assert.match(p, /不要|绝不伪造|do not fake/i);
+  // The prompt is the first thing a user pastes into a fresh session: every
+  // link and section name in it must exist on the default branch.
+  assert.ok(p.includes('blob/master/AGENTS.md'), 'doc link must use master, not main');
+  assert.ok(p.includes('src/user-adapters.js'), 'contract link must be included');
+  assert.match(p, /§2b/, 'must cite the real AGENTS section');
+  assert.ok(p.includes('8319/health'), 'must tell the agent to check the sidecar first');
+  assert.ok(p.includes('postJsonViaCurl'), 'must list the full ctx surface');
+});
+
+test('the English adaptation prompt mirrors the same anchors', () => {
+  const p = A.adaptationPrompt('newco/model-x', 'newco', 'en');
+  assert.ok(p.includes('blob/master/AGENTS.md'));
+  assert.ok(p.includes('src/user-adapters.js'));
+  assert.match(p, /§2b/);
+  assert.ok(p.includes('8319/health'));
+  assert.ok(p.includes('postJsonViaCurl'));
+  assert.match(p, /never invent|do not fake/i);
 });
 
 test('only unknown/no-adapter responses get the adaptation hint', () => {

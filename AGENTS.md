@@ -16,13 +16,13 @@ For a fresh DSH Desktop:
 
 1. If `dsh` is not on PATH: DSH Desktop → Settings → **Manage dsh Command**.
 2. Install a **pinned** build, never the bare name:
-   - GUI: **Plugins → Install** → `@hystudio/dsh-quota-pill@0.2.14`
-   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.14 --profile desktop`
-   - No npm needed: **Plugins → Install** with
-     `github:598934321/dsh-quota-pill#v0.2.14`, or the release asset
-     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.14/hystudio-dsh-quota-pill-0.2.14.tgz`
-   - If pnpm's minimumReleaseAge rejects the fresh npm 0.2.14, use the GitHub tag
-     above (or the branch until it ages: `github:598934321/dsh-quota-pill#master`)
+   - **No npm needed (recommended):** GUI **Plugins → Install** →
+     `github:598934321/dsh-quota-pill#v0.2.15`
+   - CLI: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.15 --profile desktop`
+   - Release asset, same bits:
+     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.15/hystudio-dsh-quota-pill-0.2.15.tgz`
+   - npm mirror once published: `@hystudio/dsh-quota-pill@0.2.15` (pnpm's
+     minimumReleaseAge can reject a fresh npm release; the GitHub tag never does)
 3. Confirm the dependency and the bundle are present:
 
    ```bash
@@ -37,8 +37,9 @@ For a fresh DSH Desktop:
 
 **Why pinned:** pnpm's `minimumReleaseAge` can resolve an unpinned install to the
 broken 0.2.2 (its client half fails to import and the web GUI shows "Failed to
-load plugins"). 0.2.12 is the first version with all providers, Open Design
-Control Keys, sidecar auto-start, and user-defined adapters.
+load plugins"). 0.2.14 added DSH 0.3 support; 0.2.15 is the current patch
+(first-use prompt and offline-hint fixes). 0.2.12 was the first version with all
+providers, Open Design Control Keys, sidecar auto-start, and user-defined adapters.
 
 The host half starts the sidecar when nothing is listening on :8319, so a normal
 desktop install does **not** need a separate `npx` or launchd unit.
@@ -80,12 +81,13 @@ DSH account menu, then re-run step 5.
 
 ## 1. Verify the sidecar runs
 
-The 0.2.12 host plugin starts it automatically when :8319 is free. Give DSH a few
+The host plugin starts it automatically when :8319 is free. Give DSH a few
 seconds, then check. If the host half could not start it (or you opted out with
-`QUOTA_PILL_NO_AUTOSTART=1`), run it manually:
+`QUOTA_PILL_NO_AUTOSTART=1`), run the installed binary (npx would pull the npm
+mirror, which can lag a GitHub release):
 
 ```bash
-npx @hystudio/dsh-quota-pill
+~/.dsh/profiles/<profile>/node_modules/.bin/dsh-quota-pill
 ```
 
 Expected first lines:
@@ -108,7 +110,7 @@ CLIProxyAPI". That is expected on a fresh machine — tell the human that
 `kimi` / `opencode` / `commandcode` work without it, and ask whether they want
 the OAuth three as well.
 
-**Auto-start is the default from 0.2.12**; do not add a service unless the human
+**Auto-start is the default**; do not add a service unless the human
 asks for one or DSH is headless. If you do add one, set
 `QUOTA_PILL_NO_AUTOSTART=1` so the plugin and the service do not race, and use
 the **absolute** Node path (launchd's PATH does not include nvm/homebrew):
@@ -187,7 +189,9 @@ Steps:
 
 1. curl /setup?fresh=1; find the unknown id in catalog / unadaptedCatalog, and
    check existing files in ~/.dsh/quota-pill/adapters (do not overwrite a working
-   adapter for a different provider).
+   adapter for a different provider). If the id is absent from catalog but the
+   model is really in use, adapt it anyway (the catalog can lag a newly added
+   provider).
 2. Find the provider's real quota API and credential. An inference key is not a
    quota key; never infer a number from model prices or a guess.
 3. Write ~/.dsh/quota-pill/adapters/<provider>.mjs:

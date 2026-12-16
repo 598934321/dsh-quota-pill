@@ -177,25 +177,27 @@ window.__ModuleLoader__.load({
         return [
           '你是 DSH quota-pill 的 provider 适配 agent。当前模型 ' + m + ' 的 provider（' + p + '）未被插件识别，读取不到余额。',
           '',
-          '请按 AGENTS.md 的 "Adding a new provider" 流程完成完整适配（不要修改 npm 包内文件，用户适配器会随插件更新保留）：',
-          '1. 运行 curl -s "http://127.0.0.1:8319/setup?fresh=1"，读取 catalog、unadaptedCatalog、userAdapters，确认未知的 DSH provider id。',
-          '2. 阅读 https://github.com/598934321/dsh-quota-pill/blob/main/AGENTS.md 和 src/user-adapters.js 的契约。',
-          '3. 找到该 provider 真实的额度 API 和凭据（官方 console/CLI/API；推理 key 不等于额度 key；不要猜数字）。',
-          '4. 在 ~/.dsh/quota-pill/adapters/<id>.mjs 新建用户适配器，导出 provider、catalogIds、displayName、credential、read(ctx)；read 返回 subscription-quota / payg / usage-only / none / probe-failed 标准结构，可复用 ctx.readRef、ctx.readFirstRef、ctx.getJson、ctx.getJsonViaCurl。',
-          '5. 用 curl "http://127.0.0.1:8319/quota?model=' + encodeURIComponent(m) + '&fresh=1" 验证；失败要说明缺什么，绝不伪造读数。',
-          '6. 若需要凭据，只向用户要该 provider 的凭据；完成后运行 /quota/all?fresh=1 与 /setup?fresh=1，报告已适配/未适配的 provider。',
+          '请按 AGENTS.md §2b「Adapting a provider the plugin does not know」完成完整适配（不要修改安装包内文件；用户适配器放在 ~/.dsh/quota-pill/adapters，插件更新不会覆盖）：',
+          '1. 先确认额度服务在跑：curl -s "http://127.0.0.1:8319/health"（默认端口 8319，若改过端口用实际端口）；无响应就先重启 DSH，插件会自动拉起 sidecar。',
+          '2. 运行 curl -s "http://127.0.0.1:8319/setup?fresh=1"，读取 catalog、unadaptedCatalog、userAdapters，确认未知的 DSH provider id；若该 id 不在 catalog 但模型确实在用，也按它的 model 前缀建适配器。',
+          '3. 阅读 https://github.com/598934321/dsh-quota-pill/blob/master/AGENTS.md 的 §2b，以及 https://github.com/598934321/dsh-quota-pill/blob/master/src/user-adapters.js 的契约。',
+          '4. 找到该 provider 真实的额度 API 和凭据（官方 console/CLI/API；推理 key 通常只用于推理，不等于额度 key；不要猜数字，也不要用别的账号的读数顶替）。',
+          '5. 在 ~/.dsh/quota-pill/adapters/<provider>.mjs 新建用户适配器，导出 provider、catalogIds、displayName、credential、read(ctx)；read 必须返回 subscription-quota / payg / usage-only / none / probe-failed 之一，可用 ctx.readRef、ctx.readFirstRef、ctx.getJson、ctx.getJsonViaCurl、ctx.postJsonViaCurl；缺凭据返回 none 并写明缺哪个 ref，探针失败返回 probe-failed，绝不编造读数。',
+          '6. 用 curl "http://127.0.0.1:8319/quota?model=' + encodeURIComponent(m) + '&fresh=1" 验证；失败要说明缺什么。',
+          '7. 若需要凭据，只向用户要该 provider 的凭据；完成后运行 curl "http://127.0.0.1:8319/quota/all?fresh=1" 与 "http://127.0.0.1:8319/setup?fresh=1"，报告已适配/未适配的 provider。',
         ].join('\n');
       }
       return [
         'You are the provider-adaptation agent for DSH quota-pill. The current model ' + m + ' uses a provider (' + p + ') the plugin does not recognize, so no quota can be read.',
         '',
-        'Follow the "Adding a new provider" flow in AGENTS.md (do not edit files inside the npm package; user adapters survive plugin updates):',
-        '1. Run curl -s "http://127.0.0.1:8319/setup?fresh=1"; inspect catalog, unadaptedCatalog and userAdapters to identify the unknown DSH provider id.',
-        '2. Read https://github.com/598934321/dsh-quota-pill/blob/main/AGENTS.md and the contract in src/user-adapters.js.',
-        '3. Find that provider\'s real quota API and credential (official console/CLI/API; an inference key is not a quota key; never invent numbers).',
-        '4. Create ~/.dsh/quota-pill/adapters/<id>.mjs exporting provider, catalogIds, displayName, credential, read(ctx). read() returns the standard subscription-quota / payg / usage-only / none / probe-failed shape and may use ctx.readRef, ctx.readFirstRef, ctx.getJson, ctx.getJsonViaCurl.',
-        '5. Verify with curl "http://127.0.0.1:8319/quota?model=' + encodeURIComponent(m) + '&fresh=1"; if it fails, say exactly what is missing and do not fake a reading.',
-        '6. If a credential is needed, ask the user only for that provider\'s credential; then run /quota/all?fresh=1 and /setup?fresh=1 and report adapted/unadapted providers.',
+        'Follow AGENTS.md §2b "Adapting a provider the plugin does not know" (do not edit files inside the installed package; user adapters live in ~/.dsh/quota-pill/adapters and survive plugin updates):',
+        '1. Make sure the sidecar is running: curl -s "http://127.0.0.1:8319/health" (default port 8319; use the real port if it was changed). If it does not answer, restart DSH — the plugin starts the sidecar automatically.',
+        '2. Run curl -s "http://127.0.0.1:8319/setup?fresh=1"; inspect catalog, unadaptedCatalog and userAdapters to identify the unknown DSH provider id. If that id is missing from catalog but the model is really in use, still add the adapter under its model prefix.',
+        '3. Read §2b of https://github.com/598934321/dsh-quota-pill/blob/master/AGENTS.md and the contract in https://github.com/598934321/dsh-quota-pill/blob/master/src/user-adapters.js.',
+        '4. Find that provider\'s real quota API and credential (official console/CLI/API; an inference key is usually inference-only, not a quota key; never guess numbers and never substitute another account\'s reading).',
+        '5. Create ~/.dsh/quota-pill/adapters/<provider>.mjs exporting provider, catalogIds, displayName, credential, read(ctx). read() must return one of subscription-quota / payg / usage-only / none / probe-failed and may use ctx.readRef, ctx.readFirstRef, ctx.getJson, ctx.getJsonViaCurl, ctx.postJsonViaCurl. Missing credential → none naming the missing ref; a failed probe → probe-failed; never invent a reading.',
+        '6. Verify with curl "http://127.0.0.1:8319/quota?model=' + encodeURIComponent(m) + '&fresh=1"; if it fails, say exactly what is missing.',
+        '7. If a credential is needed, ask the user only for that provider\'s credential; then run curl "http://127.0.0.1:8319/quota/all?fresh=1" and "http://127.0.0.1:8319/setup?fresh=1" and report adapted/unadapted providers.',
       ].join('\n');
     }
 
@@ -303,7 +305,7 @@ window.__ModuleLoader__.load({
       balanceLeft: ['余额剩余', 'Balance left'],
       bonusBalance: ['赠金余额', 'Bonus balance'],
       offlineTitle: ['额度服务未启动', 'Quota service is not running'],
-      offlineHint: ['在本机运行下面的命令即可（保持后台）', 'Start it locally in the background:'],
+      offlineHint: ['重启 DSH 即可：插件会自动启动额度服务。若关闭了自动启动，在插件安装目录运行下面的 bin。', 'Restart DSH — the plugin starts the quota service automatically. If auto-start is disabled, run the binary below from the installed package.'],
       creditsAll: ['全部积分', 'All credits'],
       creditsPermanent: ['永久积分', 'Permanent'],
       creditsTemporary: ['临时积分', 'Temporary'],
@@ -1138,7 +1140,7 @@ window.__ModuleLoader__.load({
                       pick(lang, 'offlineTitle')),
                     h('div', { className: 'quota-pill-offline-hint' },
                       pick(lang, 'offlineHint')),
-                    h('code', { className: 'quota-pill-offline-cmd' }, 'npx @hystudio/dsh-quota-pill'),
+                    h('code', { className: 'quota-pill-offline-cmd' }, 'node_modules/.bin/dsh-quota-pill'),
                   )
                 : tab === 'all'
                 ? allBody(all, allErr, allBusy, () => loadAll(true), lang)

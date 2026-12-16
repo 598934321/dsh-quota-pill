@@ -31,6 +31,9 @@ The three API-key providers need nothing but the key. The three OAuth providers
 need CLIProxyAPI installed and logged in, because that is what holds the tokens;
 this plugin only reads them and never runs an OAuth flow itself.
 
+**Compatibility:** DSH 0.2.12+ including 0.3.x (`engines.dsh: ^0.2.12 || ^0.3.0-rc.2`)
+and Node 18+.
+
 Every provider is optional, and **only the ones you actually have are listed**:
 the pill reads DSH's model catalog — `models/catalog` on DSH 0.3, and
 `session/modelCatalog` on 0.2.x (the Host renamed that RPC) — to learn which
@@ -73,26 +76,27 @@ in [`src/user-adapters.js`](src/user-adapters.js) and in AGENTS.md §2b.
 
 **DSH Desktop (recommended).** Open **Plugins → Install**, paste a spec, enable
 the bundle. **Pin the version**: an unpinned install can resolve 0.2.2, which
-breaks web boot. 0.2.14 adds DSH 0.3 support (the model-catalog RPC was renamed)
-while keeping 0.2.x working; it also carries every provider, Open Design Control
-Keys, sidecar auto-start, and **user-defined adapters** for providers the package
-does not ship.
+breaks web boot. 0.2.14 added DSH 0.3 support (the model-catalog RPC was renamed)
+while keeping 0.2.x working; **0.2.15** fixes the first-use copy prompt (correct
+doc links, sidecar check, custom port) and the offline hint. It also carries
+every provider, Open Design Control Keys, sidecar auto-start, and **user-defined
+adapters** for providers the package does not ship.
 
-**Install without npm (0.2.14).** The release is a git tag plus a GitHub release
+**Install without npm (0.2.15).** The release is a git tag plus a GitHub release
 asset, so it installs straight from the public repo — no registry login needed
 (verified with pnpm 11):
 
 ```text
-github:598934321/dsh-quota-pill#v0.2.14
+github:598934321/dsh-quota-pill#v0.2.15
 ```
 
 or the release asset:
 
 ```text
-https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.14/hystudio-dsh-quota-pill-0.2.14.tgz
+https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.15/hystudio-dsh-quota-pill-0.2.15.tgz
 ```
 
-npm carries it as `@hystudio/dsh-quota-pill@0.2.14` once the registry publish
+npm carries it as `@hystudio/dsh-quota-pill@0.2.15` once the registry publish
 completes; if pnpm's minimumReleaseAge rejects a fresh npm release, use the
 GitHub tag above (or the branch, until it ages):
 
@@ -104,19 +108,19 @@ github:598934321/dsh-quota-pill#master
 Command** first. Then (npm-free):
 
 ```bash
-dsh plugin add github:598934321/dsh-quota-pill#v0.2.14
+dsh plugin add github:598934321/dsh-quota-pill#v0.2.15
 ```
 
-The npm spec `dsh plugin add @hystudio/dsh-quota-pill@0.2.14` works once the
+The npm spec `dsh plugin add @hystudio/dsh-quota-pill@0.2.15` works once the
 registry publish completes.
 
-> The npm package is `@hystudio/...` while the repo lives at `598934321/...` —
-> they are the same author under two account names.
+> GitHub (`598934321/dsh-quota-pill`) is the canonical source; the npm package
+> `@hystudio/...` is a mirror that appears once a registry publish lands.
 
 **The sidecar now starts automatically with the plugin** (the host half spawns it
 when nothing is listening on :8319), so there is no second command for a normal
-desktop install. If you prefer to manage it yourself, run
-`npx @hystudio/dsh-quota-pill` or a service unit — see
+desktop install. If you prefer to manage it yourself, run the installed binary
+(`~/.dsh/profiles/<profile>/node_modules/.bin/dsh-quota-pill`) or a service unit — see
 [Running it as a service](#running-it-as-a-service).
 The pill says **"quota service is not running"** only if :8319 is still closed a
 few seconds after DSH starts.
@@ -150,7 +154,7 @@ The host plugin already starts the sidecar; this section is only for users who
 want it independent of DSH (server, headless, multiple app profiles). Set
 `QUOTA_PILL_NO_AUTOSTART=1` so the plugin does not race the service.
 
-`npx` in a terminal dies with the terminal. Pick one:
+A foreground command dies with the terminal. Pick one:
 
 **macOS (launchd)** — `~/Library/LaunchAgents/dev.quota-pill.plist`
 
@@ -279,7 +283,7 @@ Set `QUOTA_PILL_AGY_UA` to override the UA if a future CLI changes it.
 as the official `vela login`):
 
 ```bash
-npx -p @hystudio/dsh-quota-pill dsh-quota-pill-opendesign-login --write
+~/.dsh/profiles/<profile>/node_modules/.bin/dsh-quota-pill-opendesign-login --write
 ```
 
 It prints an activation URL, waits for you to approve it in a signed-in browser,
@@ -318,7 +322,7 @@ down to wallet currency and balance. We never handle the Platform token ourselve
 ```bash
 git clone https://github.com/598934321/dsh-quota-pill
 cd dsh-quota-pill
-npm test              # 70 tests, offline
+npm test              # 92 tests, offline
 npm start             # sidecar on :8319
 ```
 
