@@ -78,23 +78,37 @@ while keeping 0.2.x working; it also carries every provider, Open Design Control
 Keys, sidecar auto-start, and **user-defined adapters** for providers the package
 does not ship.
 
+**Install without npm (0.2.14).** The release is a git tag plus a GitHub release
+asset, so it installs straight from the public repo — no registry login needed
+(verified with pnpm 11):
+
 ```text
-@hystudio/dsh-quota-pill@0.2.14
+github:598934321/dsh-quota-pill#v0.2.14
 ```
 
-0.2.14 is published on npm. If pnpm's minimumReleaseAge rejects this fresh
-release, install the branch until it ages:
+or the release asset:
+
+```text
+https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.14/hystudio-dsh-quota-pill-0.2.14.tgz
+```
+
+npm carries it as `@hystudio/dsh-quota-pill@0.2.14` once the registry publish
+completes; if pnpm's minimumReleaseAge rejects a fresh npm release, use the
+GitHub tag above (or the branch, until it ages):
 
 ```text
 github:598934321/dsh-quota-pill#master
 ```
 
 **CLI.** If `dsh` is not on PATH, open DSH Desktop → Settings → **Manage dsh
-Command** first. Then:
+Command** first. Then (npm-free):
 
 ```bash
-dsh plugin add @hystudio/dsh-quota-pill@0.2.14
+dsh plugin add github:598934321/dsh-quota-pill#v0.2.14
 ```
+
+The npm spec `dsh plugin add @hystudio/dsh-quota-pill@0.2.14` works once the
+registry publish completes.
 
 > The npm package is `@hystudio/...` while the repo lives at `598934321/...` —
 > they are the same author under two account names.

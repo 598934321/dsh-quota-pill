@@ -18,8 +18,11 @@ For a fresh DSH Desktop:
 2. Install a **pinned** build, never the bare name:
    - GUI: **Plugins → Install** → `@hystudio/dsh-quota-pill@0.2.14`
    - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.14 --profile desktop`
-   - If pnpm's minimumReleaseAge rejects the fresh 0.2.14 release, use the
-     branch until it ages: `github:598934321/dsh-quota-pill#master`
+   - No npm needed: **Plugins → Install** with
+     `github:598934321/dsh-quota-pill#v0.2.14`, or the release asset
+     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.14/hystudio-dsh-quota-pill-0.2.14.tgz`
+   - If pnpm's minimumReleaseAge rejects the fresh npm 0.2.14, use the GitHub tag
+     above (or the branch until it ages: `github:598934321/dsh-quota-pill#master`)
 3. Confirm the dependency and the bundle are present:
 
    ```bash
