@@ -10,7 +10,8 @@
  *      (`vela login`) and the magpie/OpenCode provider use.
  *   2. **Console session cookie** (fallback): `__Secure-better-auth.session_token`
  *      from the Cloud console; it can read the browser-session-only
- *      `/billing/coding-plan-usage` route.
+ *      `/billing/preflight` route (preferred: coding-plan windows plus wallet
+ *      balance) and the smaller `/billing/coding-plan-usage` route.
  *
  * Configure one of:
  *
@@ -192,7 +193,10 @@ async function readWithControl(controlKey) {
   });
 }
 
-/** Console session cookie: browser-session-only `/billing/coding-plan-usage`. */
+/**
+ * Console session cookie: browser-session `/billing/preflight` first (plan +
+ * wallet balance), then the smaller `/billing/coding-plan-usage` fallback.
+ */
 async function readWithCookie(cookie) {
   const wsRes = await getJsonViaCurl(API + '/workspaces/current', { headers: cookieHeaders(cookie) });
   if (!wsRes.ok) {
@@ -208,11 +212,47 @@ async function readWithCookie(cookie) {
     return { kind: 'probe-failed', provider: 'opendesign', error: 'no workspaceId in /workspaces/current' };
   }
 
+  // Billing preflight is the richer reading: it carries the coding-plan
+  // windows AND the wallet balance, including a negative balance on a free /
+  // ineligible account. Without it an eligible:false account only reported
+  // "no allowance windows", became kind:none, and readAll hid a provider
+  // that DSH still has configured in its catalog.
+  const pre = await getJsonViaCurl(
+    API + '/workspaces/' + encodeURIComponent(id) + '/billing/preflight',
+    { headers: { ...cookieHeaders(cookie), 'x-vela-workspace-id': id }, timeoutMs: 25000 },
+  );
+  let preReading = null;
+  if (pre.ok) {
+    const body = pre.data || {};
+    const plan = body.codingPlan || null;
+    preReading = shapeReading({
+      windows: preflightWindows(body),
+      balanceUsd: body.balanceUsd ?? (plan && plan.balanceUsd),
+      tier: (plan && (plan.tier || plan.membershipTier)) || body.tier || null,
+      source: 'billing/preflight (console session)',
+    });
+    if (preReading.kind !== 'none') return preReading;
+  }
+
+  // Fallback for older/smaller deployments that expose only the smaller
+  // coding-plan-usage route. Keep its remaining-credits parsing unchanged.
   const res = await getJsonViaCurl(
     API + '/workspaces/' + encodeURIComponent(id) + '/billing/coding-plan-usage',
     { headers: cookieHeaders(cookie), timeoutMs: 25000 },
   );
   if (!res.ok) {
+    if (!pre.ok) {
+      const denied = pre.status === 401 || pre.status === 403;
+      return {
+        kind: 'probe-failed',
+        provider: 'opendesign',
+        error: 'billing/preflight failed: ' + pre.error,
+        hint: denied
+          ? 'The console session cookie has probably expired — copy a fresh one.'
+          : undefined,
+      };
+    }
+    if (preReading) return preReading;
     return {
       kind: 'probe-failed',
       provider: 'opendesign',
@@ -236,12 +276,13 @@ async function readWithCookie(cookie) {
       credits: { remain: round2(remain), total: round2(limit), unit: 'credits' },
     });
   }
-  return shapeReading({
+  const usageReading = shapeReading({
     windows,
     balanceUsd: body.balanceUsd,
     tier: body.tier || null,
     source: 'coding-plan-usage (console session)',
   });
+  return usageReading.kind === 'none' ? (preReading || usageReading) : usageReading;
 }
 
 export async function opendesign() {

@@ -9,6 +9,8 @@
  * DSH renamed that RPC in 0.3: `session/modelCatalog` (0.2.x and earlier)
  * became `models/catalog` (0.3.0-rc.2 and later). The 0.3 response also carries
  * `routableProviders`, a flat list of every provider the session may route to.
+ * DSH 0.4 keeps that method and response shape; the extra auxiliary-model and
+ * failure fields are ignored here.
  * Both shapes are accepted here, and the method that answered is remembered so
  * a refresh does not pay for two failing calls every time.
  *
@@ -20,7 +22,7 @@ import { dshRpc } from './dsh.js';
 
 const TTL_MS = 120 * 1000;
 
-/** NEW first: the running DSH is 0.3; the old name keeps 0.2.x profiles working. */
+/** NEW first: the running DSH is 0.3/0.4; the old name keeps 0.2.x profiles working. */
 export const CATALOG_METHODS = ['models/catalog', 'session/modelCatalog'];
 
 let cache = { at: 0, groups: null, providerIds: null, method: null };

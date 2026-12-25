@@ -332,6 +332,13 @@ test('money() picks shorter precision for large amounts', () => {
   assert.ok(A.money(1234.56, 'CNY').length <= 8);
 });
 
+test('money() keeps a negative wallet balance readable', () => {
+  // An overdrawn prepaid wallet is a real reading from billing/preflight;
+  // the minus sign must come before the currency symbol, not after it.
+  assert.equal(A.money(-0.0368, 'USD'), '-$0.04');
+  assert.equal(A.money(-5, 'CNY'), '-\u00a55.00');
+});
+
 /* ------------------------------------------------ unknown provider adaptation */
 test('unknown provider gets a self-contained adaptation prompt', () => {
   const p = A.adaptationPrompt('newco/model-x', 'newco', 'zh');

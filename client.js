@@ -1322,8 +1322,12 @@ window.__ModuleLoader__.load({
     function money(amount, unit) {
       if (typeof amount !== 'number' || !Number.isFinite(amount)) return '';
       const sym = { CNY: '\u00a5', USD: '$', EUR: '\u20ac' }[String(unit || '').toUpperCase()];
-      const n = Math.abs(amount) >= 100 ? amount.toFixed(1) : amount.toFixed(2);
-      return sym ? sym + n : n + (unit ? ' ' + unit : '');
+      const sign = amount < 0 ? '-' : '';
+      const abs = Math.abs(amount);
+      // A negative wallet balance (an overdrawn prepaid account) is real
+      // money too; the minus belongs before the symbol: -$0.04.
+      const n = abs >= 100 ? abs.toFixed(1) : abs.toFixed(2);
+      return sign + (sym ? sym + n : n + (unit ? ' ' + unit : ''));
     }
 
     function fmtExpiry(iso, lang) {

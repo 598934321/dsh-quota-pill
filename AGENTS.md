@@ -17,11 +17,11 @@ For a fresh DSH Desktop:
 1. If `dsh` is not on PATH: DSH Desktop → Settings → **Manage dsh Command**.
 2. Install a **pinned** build, never the bare name:
    - **Registry (recommended, native Update):** GUI **Plugins → Install** →
-     `@hystudio/dsh-quota-pill@0.2.16`
-   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.16 --profile desktop`
-   - **No npm:** GUI or CLI with `github:598934321/dsh-quota-pill#v0.2.16`,
+     `@hystudio/dsh-quota-pill@0.2.17`
+   - CLI: `dsh plugin add @hystudio/dsh-quota-pill@0.2.17 --profile desktop`
+   - **No npm:** GUI or CLI with `github:598934321/dsh-quota-pill#v0.2.17`,
      or the release asset
-     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.16/hystudio-dsh-quota-pill-0.2.16.tgz`
+     `https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.17/hystudio-dsh-quota-pill-0.2.17.tgz`
      (no in-UI update; remove and re-add the next tag)
    - If pnpm's minimumReleaseAge rejects the fresh npm release, use the GitHub
      tag until it ages (or the branch)
@@ -39,9 +39,11 @@ For a fresh DSH Desktop:
 
 **Why pinned:** pnpm's `minimumReleaseAge` can resolve an unpinned install to the
 broken 0.2.2 (its client half fails to import and the web GUI shows "Failed to
-load plugins"). 0.2.14 added DSH 0.3 support; 0.2.15 is the current patch
-(first-use prompt and offline-hint fixes). 0.2.12 was the first version with all
-providers, Open Design Control Keys, sidecar auto-start, and user-defined adapters.
+load plugins"). 0.2.14 added DSH 0.3 support; 0.2.17 adds DSH 0.4 support
+(`engines.dsh` now admits `0.4.0-alpha.1`, and the model catalog/account RPCs
+are unchanged) and restores the built-in `opendesign` wallet reading for
+console-cookie accounts. 0.2.12 was the first version with all providers, Open
+Design Control Keys, sidecar auto-start, and user-defined adapters.
 
 The host half starts the sidecar when nothing is listening on :8319, so a normal
 desktop install does **not** need a separate `npx` or launchd unit.
@@ -142,7 +144,7 @@ things to ask for are secrets/approvals that the agent cannot supply.
    ```
 
    Read catalog (DSH's live model catalog: `models/catalog` on DSH 0.3,
-   `session/modelCatalog` on 0.2.x), unadaptedCatalog,
+   `session/modelCatalog` on 0.2.x; 0.4 keeps `models/catalog`), unadaptedCatalog,
    userAdapters, and each entry in providers (inCatalog, requires, credential).
    This is the authoritative "what can DSH route to" list.
 

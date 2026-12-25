@@ -167,6 +167,23 @@ test('package.json points the bundle at that patch', async () => {
   assert.equal(pkg.dsh.client.platform, 'web');
 });
 
+/**
+ * DSH checks engines.dsh before it loads a bundle. The 0.2/0.3 clauses must stay,
+ * and the running 0.4 prerelease must be admitted with its exact prerelease tag:
+ * `^0.4.0` would reject `0.4.0-alpha.1`, while `^0.4.0-alpha.1` accepts it and later
+ * 0.4.x releases. Without this clause DSH refuses quota-pill as incompatible.
+ */
+test('engines.dsh admits DSH 0.4.0-alpha.1 while keeping 0.2 and 0.3 support', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+  const clauses = String(pkg.engines?.dsh ?? '').split('||').map((part) => part.trim());
+  assert.deepEqual(clauses, ['^0.2.12', '^0.3.0-rc.2', '^0.4.0-alpha.1']);
+});
+
 /* ------------------------------------------------ client bundle registration */
 /**
  * The client half registers itself with the DSH module loader under its own
@@ -331,6 +348,27 @@ test('a control-plane account with only a wallet balance is payg', async () => {
   assert.equal(r.kind, 'payg');
   assert.equal(r.credits.remain, 12.5);
   assert.equal(r.credits.unit, 'USD');
+});
+
+test('a free console account with a negative wallet balance stays a readable payg provider', async () => {
+  // Real 0.4-era response for the configured `opendesign` provider: the
+  // coding plan is eligible:false, but billing/preflight reports the wallet.
+  // It must not collapse to kind:none (which hides a configured provider).
+  const { shapeReading } = await import('../src/adapters-opendesign.js');
+  const r = shapeReading({ windows: [], balanceUsd: '-0.0368', tier: null, source: 'billing/preflight (console session)' });
+  assert.equal(r.kind, 'payg');
+  assert.equal(r.credits.remain, -0.04);
+  assert.equal(r.credits.unit, 'USD');
+});
+
+test('opendesign console cookie path tries billing/preflight before coding-plan-usage', async () => {
+  const fs = (await import('node:fs')).readFileSync;
+  const src = fs(new URL('../src/adapters-opendesign.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('async function readWithCookie'), src.indexOf('export async function opendesign'));
+  const pre = fn.indexOf('/billing/preflight');
+  const usage = fn.indexOf('/billing/coding-plan-usage');
+  assert.ok(pre > 0, 'cookie path must call billing/preflight');
+  assert.ok(usage > pre, 'coding-plan-usage must remain the fallback after preflight');
 });
 
 /* ---------------------------------------------------- reset normalisation */

@@ -31,12 +31,12 @@ The three API-key providers need nothing but the key. The three OAuth providers
 need CLIProxyAPI installed and logged in, because that is what holds the tokens;
 this plugin only reads them and never runs an OAuth flow itself.
 
-**Compatibility:** DSH 0.2.12+ including 0.3.x (`engines.dsh: ^0.2.12 || ^0.3.0-rc.2`)
+**Compatibility:** DSH 0.2.12+, including 0.3.x and 0.4.x (`engines.dsh: ^0.2.12 || ^0.3.0-rc.2 || ^0.4.0-alpha.1`)
 and Node 18+.
 
 Every provider is optional, and **only the ones you actually have are listed**:
 the pill reads DSH's model catalog — `models/catalog` on DSH 0.3, and
-`session/modelCatalog` on 0.2.x (the Host renamed that RPC) — to learn which
+`session/modelCatalog` on 0.2.x (the Host renamed that RPC; 0.4 keeps it) — to learn which
 providers the app can route to, so removing a provider from DSH removes it from
 the pill too. A provider that is present but has no credential is skipped rather
 than shown as an empty row.
@@ -80,26 +80,30 @@ breaks web boot. A registry install gets DSH's native **Versions → Update** fl
 so later releases arrive with one click.
 
 ```text
-@hystudio/dsh-quota-pill@0.2.16
+@hystudio/dsh-quota-pill@0.2.17
 ```
 
 0.2.14 added DSH 0.3 support (the model-catalog RPC was renamed) while keeping
-0.2.x working; **0.2.15** fixes the first-use copy prompt (correct doc links,
-sidecar check, custom port) and the offline hint. The package also carries every
-provider, Open Design Control Keys, sidecar auto-start, and **user-defined
-adapters** for providers it does not ship.
+0.2.x working; **0.2.17** adds DSH 0.4 support (the model catalog and account
+RPCs are unchanged, and `engines.dsh` now admits `0.4.0-alpha.1`) and restores
+the built-in `opendesign` provider for console-cookie accounts: it reads
+`/billing/preflight` now, including a real (possibly negative) wallet balance.
+0.2.15 fixed the first-use copy prompt (correct doc links, sidecar check,
+custom port) and the offline hint. The package also carries every provider,
+Open Design Control Keys, sidecar auto-start, and **user-defined adapters** for
+providers it does not ship.
 
 **No npm?** The same bits install from the public repo as a Git tag or release
 asset — no registry login, but no in-UI update (see [Updating](#updating)):
 
 ```text
-github:598934321/dsh-quota-pill#v0.2.16
+github:598934321/dsh-quota-pill#v0.2.17
 ```
 
 or the release asset:
 
 ```text
-https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.16/hystudio-dsh-quota-pill-0.2.16.tgz
+https://github.com/598934321/dsh-quota-pill/releases/download/v0.2.17/hystudio-dsh-quota-pill-0.2.17.tgz
 ```
 
 If pnpm's `minimumReleaseAge` rejects the fresh npm release, use the GitHub tag
@@ -113,10 +117,10 @@ github:598934321/dsh-quota-pill#master
 Command** first. Then:
 
 ```bash
-dsh plugin add @hystudio/dsh-quota-pill@0.2.16
+dsh plugin add @hystudio/dsh-quota-pill@0.2.17
 ```
 
-or, without npm: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.16`.
+or, without npm: `dsh plugin add github:598934321/dsh-quota-pill#v0.2.17`.
 
 > The GitHub repo is the source of truth; npm (`@hystudio/...`) is the published
 > package that enables native DSH updates.

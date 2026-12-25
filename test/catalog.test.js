@@ -29,6 +29,15 @@ const DSH_03_CATALOG = {
   ],
 };
 
+// DSH 0.4.0-alpha.1 adds auxiliary-model and failure fields to the same catalog
+// response. They must be tolerated, not make the catalog look unreadable.
+const DSH_04_CATALOG = {
+  ...DSH_03_CATALOG,
+  auxiliarySlots: {},
+  auxiliaryAutomatic: {},
+  failures: [],
+};
+
 function fakeRpc(tree) {
   const calls = [];
   const rpc = async (method) => {
@@ -41,6 +50,15 @@ function fakeRpc(tree) {
 test('the new DSH 0.3 shape keeps both groups and routable providers', () => {
   const shaped = catalogFromValue(DSH_03_CATALOG);
   assert.ok(shaped, 'a real 0.3 response must be accepted');
+  assert.deepEqual(shaped.providerIds, [
+    'opendesign', 'deepseek', 'opendesign-google', 'opendesign-apple1734',
+  ]);
+  assert.equal(shaped.groups.length, 4);
+});
+
+test('the DSH 0.4 shape keeps both groups and routable providers', () => {
+  const shaped = catalogFromValue(DSH_04_CATALOG);
+  assert.ok(shaped, 'a real 0.4 response must be accepted');
   assert.deepEqual(shaped.providerIds, [
     'opendesign', 'deepseek', 'opendesign-google', 'opendesign-apple1734',
   ]);
